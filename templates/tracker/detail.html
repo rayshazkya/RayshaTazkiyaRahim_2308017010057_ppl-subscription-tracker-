@@ -1,0 +1,104 @@
+{% extends 'tracker/base.html' %}
+{% block title %}{{ sub.name }} — SubTrack{% endblock %}
+{% block extra_head %}
+<style>
+  .detail-wrap { max-width: 800px; margin: 0 auto; padding: 4rem 2rem; }
+  .back-link { color: var(--muted); font-size: 0.875rem; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 2rem; transition: color 0.2s; }
+  .back-link:hover { color: var(--accent2); }
+  .detail-header { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 2rem; }
+  .detail-logo { width: 80px; height: 80px; border-radius: 18px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; flex-shrink: 0; overflow: hidden; border: 1px solid var(--border); }
+  .detail-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .detail-name { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .detail-cat { color: var(--muted); font-size: 0.9rem; }
+  .detail-body { display: grid; grid-template-columns: 1fr 280px; gap: 2rem; }
+  .detail-desc { color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
+  .detail-info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--muted); font-size: 0.85rem; }
+  .info-val { font-weight: 600; font-size: 0.9rem; }
+  .price-big { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent2); margin: 1rem 0 0.25rem; }
+  .visit-btn { display: block; text-align: center; margin-top: 1.5rem; background: var(--accent); color: #fff; padding: 12px; border-radius: 10px; font-family: 'Syne', sans-serif; font-weight: 700; transition: opacity 0.2s; }
+  .visit-btn:hover { opacity: 0.85; }
+  .popular-tag { display: inline-block; background: rgba(124,107,250,0.12); color: var(--accent2); border: 1px solid rgba(124,107,250,0.25); border-radius: 100px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; margin-top: 8px; }
+  .related-section { margin-top: 4rem; }
+  .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 1.5rem; }
+  .related-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; transition: all 0.2s; text-decoration: none; display: block; }
+  .related-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  @media (max-width: 640px) { .detail-body { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="detail-wrap">
+  <a href="{% url 'landing' %}" class="back-link">← Kembali ke Beranda</a>
+
+  <div class="detail-header">
+    <div class="detail-logo">
+      {% if sub.logo_url %}<img src="{{ sub.logo_url }}" alt="{{ sub.name }}" onerror="this.parentNode.innerHTML='{{ sub.name|first }}'">
+      {% else %}{{ sub.name|first }}{% endif %}
+    </div>
+    <div>
+      <h1 class="detail-name">{{ sub.name }}</h1>
+      <div class="detail-cat">{% if sub.category %}{{ sub.category.icon }} {{ sub.category.name }}{% endif %}</div>
+      {% if sub.is_popular %}<span class="popular-tag">⭐ Layanan Populer</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <div>
+      {% if sub.description %}
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem;">Tentang {{ sub.name }}</h3>
+      <p class="detail-desc">{{ sub.description }}</p>
+      {% else %}
+      <p class="detail-desc" style="font-style:italic;">Deskripsi belum tersedia.</p>
+      {% endif %}
+    </div>
+    <div class="detail-info-card">
+      <p style="font-size:0.8rem; color:var(--muted);">Harga</p>
+      <p class="price-big">Rp {{ sub.price|floatformat:0 }}</p>
+      <p style="color:var(--muted); font-size:0.8rem;">per {{ sub.get_billing_cycle_display|lower }}</p>
+      <div style="margin-top:1.5rem;">
+        <div class="info-row">
+          <span class="info-label">Tagihan</span>
+          <span class="info-val">{{ sub.get_billing_cycle_display }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Per Bulan</span>
+          <span class="info-val">Rp {{ sub.get_monthly_price|floatformat:0 }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Per Tahun</span>
+          <span class="info-val">Rp {{ sub.get_yearly_price|floatformat:0 }}</span>
+        </div>
+        {% if sub.category %}
+        <div class="info-row">
+          <span class="info-label">Kategori</span>
+          <span class="info-val">{{ sub.category.name }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% if sub.website_url %}
+      <a href="{{ sub.website_url }}" target="_blank" class="visit-btn">Kunjungi Website →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="related-section">
+    <h3 style="font-family:'Syne',sans-serif;">Layanan Serupa</h3>
+    <div class="related-grid">
+      {% for r in related %}
+      <a href="{% url 'subscription_detail' r.pk %}" class="related-card">
+        <div style="font-size:1.5rem; margin-bottom:8px;">
+          {% if r.logo_url %}<img src="{{ r.logo_url }}" style="width:40px;height:40px;border-radius:8px;object-fit:contain;" onerror="this.outerHTML='{{ r.name|first }}'">
+          {% else %}{{ r.name|first }}{% endif %}
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.875rem;">{{ r.name }}</div>
+        <div style="color:var(--accent2);font-size:0.8rem;margin-top:4px;">Rp {{ r.price|floatformat:0 }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

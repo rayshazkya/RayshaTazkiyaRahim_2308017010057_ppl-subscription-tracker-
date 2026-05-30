@@ -1,0 +1,30 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}Kelola Tips{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:flex-end; margin-bottom:1.5rem;">
+  <a href="{% url 'tip_create' %}" class="btn btn-primary">+ Tambah Tips</a>
+</div>
+<div class="card" style="padding:0; overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>#</th><th>Icon</th><th>Judul</th><th>Urutan</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% for t in tips %}
+      <tr>
+        <td style="color:var(--muted);">{{ forloop.counter }}</td>
+        <td style="font-size:1.5rem;">{{ t.icon }}</td>
+        <td style="font-weight:500;">{{ t.title }}</td>
+        <td>{{ t.order }}</td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            <a href="{% url 'tip_edit' t.pk %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+            <a href="{% url 'tip_delete' t.pk %}" class="btn btn-danger btn-sm">🗑️ Hapus</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-table">Belum ada tips.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

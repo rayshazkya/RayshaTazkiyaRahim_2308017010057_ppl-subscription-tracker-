@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard Admin — SubTrack{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f; --bg2: #13131a; --bg3: #1c1c28;
+      --accent: #7c6bfa; --accent2: #a78bfa;
+      --text: #f0effe; --muted: #8b8aa0;
+      --border: rgba(124,107,250,0.15);
+      --sidebar-w: 240px;
+      --danger: #e05555; --success: #55c08a; --warning: #e0a855;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--bg2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+    }
+    .sidebar-logo { padding: 1.5rem; border-bottom: 1px solid var(--border); font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; }
+    .sidebar-logo span { color: var(--accent2); }
+    .sidebar-badge { font-size: 0.65rem; background: rgba(124,107,250,0.2); color: var(--accent2); border-radius: 6px; padding: 2px 8px; margin-left: 8px; font-weight: 600; }
+    .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+    .nav-section { padding: 0.5rem 1rem 0.25rem; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 1.25rem; font-size: 0.875rem; color: var(--muted); transition: all 0.2s; margin: 2px 8px; border-radius: 8px; cursor: pointer; }
+    .nav-item:hover { background: rgba(124,107,250,0.08); color: var(--text); }
+    .nav-item.active { background: rgba(124,107,250,0.15); color: var(--accent2); font-weight: 500; }
+    .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 1rem; border-top: 1px solid var(--border); }
+    .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 8px; background: rgba(124,107,250,0.2); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--accent2); }
+    .user-name { font-size: 0.85rem; font-weight: 500; }
+    .user-role { font-size: 0.7rem; color: var(--muted); }
+    .logout-btn { width: 100%; padding: 8px; background: rgba(224,85,85,0.1); color: var(--danger); border: 1px solid rgba(224,85,85,0.2); border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-align: center; display: block; }
+    .logout-btn:hover { background: rgba(224,85,85,0.2); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg2); }
+    .topbar h1 { font-size: 1.2rem; font-weight: 700; }
+    .content { padding: 2rem; flex: 1; }
+
+    /* COMPONENTS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; font-family: 'Syne', sans-serif; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-danger { background: rgba(224,85,85,0.15); color: var(--danger); border: 1px solid rgba(224,85,85,0.25); }
+    .btn-danger:hover { background: rgba(224,85,85,0.25); }
+    .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+    .btn-warning { background: rgba(224,168,85,0.15); color: var(--warning); border: 1px solid rgba(224,168,85,0.25); }
+    .btn-warning:hover { background: rgba(224,168,85,0.25); }
+
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { padding: 10px 14px; text-align: left; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    .table td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.875rem; vertical-align: middle; }
+    .table tr:last-child td { border-bottom: none; }
+    .table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600; }
+    .badge-purple { background: rgba(124,107,250,0.15); color: var(--accent2); }
+    .badge-green { background: rgba(85,192,138,0.15); color: var(--success); }
+    .badge-gray { background: rgba(255,255,255,0.07); color: var(--muted); }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .form-control {
+      width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 14px; color: var(--text); font-size: 0.875rem; font-family: 'DM Sans', sans-serif;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    .form-control option { background: var(--bg3); }
+    .form-check-input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .messages { margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 12px 16px; border-radius: 10px; font-size: 0.875rem; }
+    .msg.success { background: rgba(85,192,138,0.1); color: var(--success); border: 1px solid rgba(85,192,138,0.2); }
+    .msg.error { background: rgba(224,85,85,0.1); color: var(--danger); border: 1px solid rgba(224,85,85,0.2); }
+
+    .search-bar { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+    .search-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 9px 14px; color: var(--text); font-size: 0.875rem; font-family: 'DM Sans', sans-serif; outline: none; width: 260px; transition: border-color 0.2s; }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--muted); }
+
+    .empty-table { text-align: center; padding: 3rem; color: var(--muted); font-size: 0.875rem; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">📡 Sub<span>Track</span><span class="sidebar-badge">Admin</span></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Utama</div>
+    <a href="{% url 'dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <span class="icon">📊</span> Dashboard
+    </a>
+    <div class="nav-section">Kelola Data</div>
+    <a href="{% url 'sub_list' %}" class="nav-item {% if 'sub_' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="icon">📋</span> Subscription
+    </a>
+    <a href="{% url 'cat_list' %}" class="nav-item {% if 'cat_' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="icon">🗂️</span> Kategori
+    </a>
+    <a href="{% url 'tip_list' %}" class="nav-item {% if 'tip_' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="icon">💡</span> Tips
+    </a>
+    <div class="nav-section">Lainnya</div>
+    <a href="{% url 'landing' %}" class="nav-item" target="_blank">
+      <span class="icon">🌐</span> Lihat Website
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+      <div>
+        <div class="user-name">{{ request.user.username }}</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+    <a href="{% url 'admin_logout' %}" class="logout-btn">🚪 Logout</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+    <div style="font-size:0.8rem; color:var(--muted);">{{ request.user.username }} · Admin</div>
+  </div>
+  <div class="content">
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="msg {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+</body>
+</html>

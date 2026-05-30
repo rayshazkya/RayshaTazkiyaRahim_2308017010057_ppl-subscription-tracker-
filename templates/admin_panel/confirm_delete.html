@@ -1,0 +1,14 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}Hapus {{ type }}{% endblock %}
+{% block content %}
+<div style="max-width:440px; margin:0 auto; text-align:center; padding-top:2rem;">
+  <div style="font-size:3rem; margin-bottom:1rem;">🗑️</div>
+  <h2 style="margin-bottom:0.75rem;">Hapus {{ type }}?</h2>
+  <p style="color:var(--muted); margin-bottom:2rem;">Kamu akan menghapus <strong style="color:var(--text);">{{ obj }}</strong>. Tindakan ini tidak bisa dibatalkan.</p>
+  <form method="POST" style="display:flex; gap:12px; justify-content:center;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Batal</a>
+  </form>
+</div>
+{% endblock %}

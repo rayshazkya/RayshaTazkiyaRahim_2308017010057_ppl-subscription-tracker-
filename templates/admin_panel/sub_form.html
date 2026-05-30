@@ -1,0 +1,51 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}{{ action }} Subscription{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+  <a href="{% url 'sub_list' %}" class="btn btn-secondary" style="margin-bottom:1.5rem;">← Kembali</a>
+  <div class="card">
+    <h2 style="margin-bottom:1.5rem;">{{ action }} Subscription</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Nama Layanan *</label>
+        {{ form.name }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi</label>
+        {{ form.description }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">URL Logo</label>
+        {{ form.logo_url }}
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Harga (Rp) *</label>
+          {{ form.price }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Siklus Tagihan *</label>
+          {{ form.billing_cycle }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        {{ form.category }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">URL Website</label>
+        {{ form.website_url }}
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+        {{ form.is_popular }}
+        <label class="form-label" style="margin:0;">Tandai sebagai Populer</label>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        <a href="{% url 'sub_list' %}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}Dashboard{% endblock %}
+{% block extra_head %}
+<style>
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 2rem; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+  .stat-card .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .stat-card .num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent2); }
+  .stat-card .lbl { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .section-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+  @media (max-width: 768px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="icon">📋</div>
+    <div class="num">{{ total_subs }}</div>
+    <div class="lbl">Total Subscription</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon">🗂️</div>
+    <div class="num">{{ total_cats }}</div>
+    <div class="lbl">Kategori</div>
+  </div>
+  <div class="stat-card">
+    <div class="icon">⭐</div>
+    <div class="num">{{ popular_count }}</div>
+    <div class="lbl">Layanan Populer</div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="section-title">
+      <span>📋 Subscription Terbaru</span>
+      <a href="{% url 'sub_list' %}" style="font-size:0.75rem; color:var(--accent2);">Lihat semua →</a>
+    </div>
+    {% if recent %}
+    <table class="table">
+      <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th></tr></thead>
+      <tbody>
+        {% for s in recent %}
+        <tr>
+          <td style="font-weight:500;">{{ s.name }}</td>
+          <td><span class="badge badge-purple">{% if s.category %}{{ s.category.name }}{% else %}—{% endif %}</span></td>
+          <td style="color:var(--accent2); font-weight:600;">Rp {{ s.price|floatformat:0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-table">Belum ada data.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>🗂️ Kategori & Jumlah</span>
+      <a href="{% url 'cat_list' %}" style="font-size:0.75rem; color:var(--accent2);">Kelola →</a>
+    </div>
+    {% if cats_with_count %}
+    <table class="table">
+      <thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead>
+      <tbody>
+        {% for c in cats_with_count %}
+        <tr>
+          <td>{{ c.icon }} {{ c.name }}</td>
+          <td><span class="badge badge-green">{{ c.sub_count }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-table">Belum ada kategori.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div style="margin-top:1.5rem; display:flex; gap:12px; flex-wrap:wrap;">
+  <a href="{% url 'sub_create' %}" class="btn btn-primary">+ Tambah Subscription</a>
+  <a href="{% url 'cat_create' %}" class="btn btn-secondary">+ Tambah Kategori</a>
+  <a href="{% url 'tip_create' %}" class="btn btn-secondary">+ Tambah Tips</a>
+</div>
+{% endblock %}

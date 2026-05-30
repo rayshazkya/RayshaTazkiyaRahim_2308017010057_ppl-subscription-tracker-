@@ -1,0 +1,35 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}{{ action }} Tips{% endblock %}
+{% block content %}
+<div style="max-width:480px;">
+  <a href="{% url 'tip_list' %}" class="btn btn-secondary" style="margin-bottom:1.5rem;">← Kembali</a>
+  <div class="card">
+    <h2 style="margin-bottom:1.5rem;">{{ action }} Tips</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Judul *</label>
+        {{ form.title }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Konten *</label>
+        {{ form.content }}
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Icon (Emoji)</label>
+          {{ form.icon }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Urutan</label>
+          {{ form.order }}
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary">💾 Simpan</button>
+        <a href="{% url 'tip_list' %}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

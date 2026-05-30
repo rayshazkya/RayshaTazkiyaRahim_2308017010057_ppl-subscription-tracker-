@@ -1,0 +1,31 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block page_title %}Kelola Kategori{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:flex-end; margin-bottom:1.5rem;">
+  <a href="{% url 'cat_create' %}" class="btn btn-primary">+ Tambah Kategori</a>
+</div>
+<div class="card" style="padding:0; overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>#</th><th>Icon</th><th>Nama</th><th>Warna</th><th>Jumlah Sub</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% for c in cats %}
+      <tr>
+        <td style="color:var(--muted);">{{ forloop.counter }}</td>
+        <td style="font-size:1.5rem;">{{ c.icon }}</td>
+        <td style="font-weight:500;">{{ c.name }}</td>
+        <td><span style="display:inline-block;width:20px;height:20px;border-radius:5px;background:{{ c.color }};vertical-align:middle;margin-right:8px;"></span>{{ c.color }}</td>
+        <td><span class="badge badge-green">{{ c.sub_count }}</span></td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            <a href="{% url 'cat_edit' c.pk %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+            <a href="{% url 'cat_delete' c.pk %}" class="btn btn-danger btn-sm">🗑️ Hapus</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-table">Belum ada kategori.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

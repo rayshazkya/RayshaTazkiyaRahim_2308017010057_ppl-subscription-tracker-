@@ -1,0 +1,242 @@
+{% extends 'tracker/base.html' %}
+{% block title %}SubTrack — Temukan & Lacak Subscription Digitalmu{% endblock %}
+{% block extra_head %}
+<style>
+  /* HERO */
+  .hero {
+    min-height: 92vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 4rem 2rem;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(124,107,250,0.18) 0%, transparent 70%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(124,107,250,0.08)'/%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; max-width: 700px; }
+  .hero-badge {
+    display: inline-block; background: rgba(124,107,250,0.12); color: var(--accent2);
+    border: 1px solid rgba(124,107,250,0.3); border-radius: 100px;
+    padding: 6px 16px; font-size: 0.8rem; font-weight: 500; margin-bottom: 2rem; letter-spacing: 0.05em;
+  }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; }
+  .hero h1 .accent { color: var(--accent2); }
+  .hero p { font-size: 1.15rem; color: var(--muted); line-height: 1.7; margin-bottom: 2.5rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 14px 28px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 28px; font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem; display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent2); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* POPULAR */
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label { color: var(--accent2); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .section > p { color: var(--muted); margin-bottom: 2.5rem; }
+
+  .popular-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+  .popular-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.25rem; text-align: center; transition: all 0.25s; text-decoration: none; display: block;
+    position: relative; overflow: hidden;
+  }
+  .popular-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(124,107,250,0.08) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .popular-card:hover { border-color: rgba(124,107,250,0.4); transform: translateY(-4px); }
+  .popular-card:hover::before { opacity: 1; }
+  .popular-logo { width: 52px; height: 52px; border-radius: 12px; margin: 0 auto 0.75rem; object-fit: contain; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+  .popular-logo img { width: 100%; height: 100%; border-radius: 12px; object-fit: contain; }
+  .popular-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .popular-price { font-size: 0.8rem; color: var(--accent2); font-weight: 500; }
+
+  /* FILTER */
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; align-items: center; }
+  .filter-btn {
+    padding: 8px 16px; border-radius: 100px; font-size: 0.82rem; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; text-decoration: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active { background: rgba(124,107,250,0.12); color: var(--accent2); border-color: rgba(124,107,250,0.35); }
+  .search-input {
+    flex: 1; max-width: 280px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 14px; color: var(--text); font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* SUB GRID */
+  .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .sub-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.5rem; transition: all 0.25s; text-decoration: none; display: block;
+  }
+  .sub-card:hover { border-color: rgba(124,107,250,0.35); transform: translateY(-3px); background: rgba(124,107,250,0.03); }
+  .sub-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .sub-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; overflow: hidden; }
+  .sub-icon img { width: 100%; height: 100%; object-fit: contain; }
+  .sub-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .sub-cat { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .sub-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.6; margin-bottom: 1rem; }
+  .sub-footer { display: flex; justify-content: space-between; align-items: center; }
+  .sub-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--accent2); }
+  .sub-cycle { font-size: 0.75rem; color: var(--muted); }
+  .sub-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 100px; background: rgba(124,107,250,0.12); color: var(--accent2); border: 1px solid rgba(124,107,250,0.2); }
+
+  /* TIPS */
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .tip-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem;
+  }
+  .tip-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .tip-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.5rem; }
+  .tip-content { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-state p { font-size: 2rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🚀 Platform Subscription Tracker #1 Indonesia</div>
+    <h1>Semua <span class="accent">Subscription</span> Digital dalam Satu Tempat</h1>
+    <p>Temukan, bandingkan, dan kelola informasi layanan subscription favoritmu — dari streaming, cloud, produktivitas, hingga gaming.</p>
+    <div class="hero-actions">
+      <a href="#subscriptions" class="btn-primary">Jelajahi Layanan →</a>
+      <a href="{% url 'about' %}" class="btn-outline">Pelajari Lebih</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">{{ total_count }}+</div>
+    <div class="stat-label">Layanan Tercatat</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">{{ categories|length }}</div>
+    <div class="stat-label">Kategori</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Gratis Diakses</div>
+  </div>
+</div>
+
+{% if popular %}
+<!-- POPULAR -->
+<div class="section">
+  <div class="section-label">⭐ Terpopuler</div>
+  <h2>Layanan Paling Banyak Digunakan</h2>
+  <p>Kumpulan layanan subscription yang paling populer di kalangan pengguna Indonesia.</p>
+  <div class="popular-grid">
+    {% for sub in popular %}
+    <a href="{% url 'subscription_detail' sub.pk %}" class="popular-card">
+      <div class="popular-logo">
+        {% if sub.logo_url %}<img src="{{ sub.logo_url }}" alt="{{ sub.name }}" onerror="this.parentNode.innerHTML='{{ sub.name|first }}'">
+        {% else %}{{ sub.name|first }}{% endif %}
+      </div>
+      <div class="popular-name">{{ sub.name }}</div>
+      <div class="popular-price">Rp {{ sub.price|floatformat:0 }}/{{ sub.get_billing_cycle_display }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ALL SUBSCRIPTIONS -->
+<div class="section" id="subscriptions">
+  <div class="section-label">📋 Semua Layanan</div>
+  <h2>Direktori Subscription Digital</h2>
+  <p>Cari dan filter layanan berdasarkan kategori atau nama.</p>
+
+  <form method="GET" action="#subscriptions">
+    <div class="filter-bar">
+      <input type="text" name="search" class="search-input" placeholder="🔍 Cari layanan..." value="{{ search }}">
+      <a href="{% url 'landing' %}#subscriptions" class="filter-btn {% if not selected_cat and not search %}active{% endif %}">Semua</a>
+      {% for cat in categories %}
+      <a href="?category={{ cat.id }}#subscriptions" class="filter-btn {% if selected_cat == cat.id|stringformat:'s' %}active{% endif %}">
+        {{ cat.icon }} {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if subscriptions %}
+  <div class="sub-grid">
+    {% for sub in subscriptions %}
+    <a href="{% url 'subscription_detail' sub.pk %}" class="sub-card">
+      <div class="sub-card-header">
+        <div class="sub-icon">
+          {% if sub.logo_url %}<img src="{{ sub.logo_url }}" alt="{{ sub.name }}" onerror="this.parentNode.innerHTML='{{ sub.name|first }}'">
+          {% else %}{{ sub.name|first }}{% endif %}
+        </div>
+        <div>
+          <div class="sub-name">{{ sub.name }}</div>
+          <div class="sub-cat">{% if sub.category %}{{ sub.category.icon }} {{ sub.category.name }}{% endif %}</div>
+        </div>
+      </div>
+      {% if sub.description %}
+      <div class="sub-desc">{{ sub.description|truncatechars:80 }}</div>
+      {% endif %}
+      <div class="sub-footer">
+        <div>
+          <div class="sub-price">Rp {{ sub.price|floatformat:0 }}</div>
+          <div class="sub-cycle">per {{ sub.get_billing_cycle_display|lower }}</div>
+        </div>
+        {% if sub.is_popular %}<span class="sub-badge">⭐ Populer</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>🔍</p>
+    <p>Tidak ada layanan ditemukan{% if search %} untuk "{{ search }}"{% endif %}.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% if tips %}
+<!-- TIPS -->
+<div style="background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2rem;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-label">💡 Tips & Trik</div>
+    <h2 style="margin-bottom:0.5rem">Kelola Subscription Lebih Cerdas</h2>
+    <p style="color:var(--muted); margin-bottom:2.5rem">Panduan hemat dan tips mengelola langganan digitalmu.</p>
+    <div class="tips-grid">
+      {% for tip in tips %}
+      <div class="tip-card">
+        <div class="tip-icon">{{ tip.icon }}</div>
+        <div class="tip-title">{{ tip.title }}</div>
+        <div class="tip-content">{{ tip.content }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
